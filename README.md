@@ -1,5 +1,7 @@
 # ORION: Success-Aware PPO for Embodied Navigation
 
+[![ORION checks](https://github.com/varunvarmaakhil-lgtm/ORION/actions/workflows/orion_ci.yml/badge.svg)](https://github.com/varunvarmaakhil-lgtm/ORION/actions/workflows/orion_ci.yml)
+
 ORION adds an **episode-success value head** to PPO for PointGoal navigation in
 [Habitat-Lab](https://github.com/facebookresearch/habitat-lab) (v0.3.3). The head
 reads the policy's recurrent features and predicts *"will this episode
