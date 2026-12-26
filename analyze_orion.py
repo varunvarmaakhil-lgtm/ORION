@@ -1,4 +1,11 @@
-import csv, glob, math, os, re, statistics as st
+import csv
+import glob
+import math
+import os
+import re
+import statistics as st
+from typing import Dict, List
+
 import matplotlib
 
 matplotlib.use("Agg")
@@ -24,10 +31,11 @@ def runs_for(m):
 
 def parse_eval(path):
     v = {}
-    for line in open(path):
-        r = re.search(r"Average episode (\w+): (-?[\d.]+)", line)
-        if r:
-            v[r.group(1)] = float(r.group(2))
+    with open(path) as fh:
+        for line in fh:
+            r = re.search(r"Average episode (\w+): (-?[\d.]+)", line)
+            if r:
+                v[r.group(1)] = float(r.group(2))
     return v
 
 
@@ -93,7 +101,10 @@ def fmt(xs):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    rows, per = [], {m: {k: [] for k, _, _ in EM} for m in METHODS}
+    rows: List[Dict] = []
+    per: Dict[str, Dict[str, List[float]]] = {
+        m: {k: [] for k, _, _ in EM} for m in METHODS
+    }
     for m in METHODS:
         for run in runs_for(m):
             v = parse_eval("logs/eval/%s.log" % run)
@@ -167,7 +178,8 @@ def main():
             + " | ".join("%.4f" % r[k] for k, _, _ in EM)
             + " |"
         )
-    open(OUT + "/summary.md", "w").write("\n".join(L) + "\n")
+    with open(OUT + "/summary.md", "w") as fh:
+        fh.write("\n".join(L) + "\n")
     print("\n".join(L))
 
     fig, axes = plt.subplots(1, 3, figsize=(11, 3.6))
@@ -205,9 +217,12 @@ def main():
                 b = band(m, tag)
                 if b is None:
                     continue
-                x, mu, sd, n = b
+                x, mu, sd, n_seeds = b
                 ax.plot(
-                    x / 1e3, mu, color=COLORS[m], label="%s (n=%d)" % (lab, n)
+                    x / 1e3,
+                    mu,
+                    color=COLORS[m],
+                    label="%s (n=%d)" % (lab, n_seeds),
                 )
                 ax.fill_between(
                     x / 1e3,
